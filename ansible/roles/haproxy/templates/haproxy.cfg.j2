@@ -1,0 +1,30 @@
+
+global
+    log /dev/log local0
+    log /dev/log local1 notice
+    daemon
+    maxconn 2048
+
+defaults
+    log global
+    mode http
+    option httplog
+    option dontlognull
+    timeout connect 5s
+    timeout client  30s
+    timeout server  30s
+
+frontend http_front
+    bind *:80
+    http-request redirect scheme https code 301
+
+frontend https_front
+    bind *:443 ssl crt /etc/haproxy/certs/nisimov-project.pem
+    default_backend flask_backends
+
+backend flask_backends
+    balance roundrobin
+    option httpchk GET /health
+    http-check expect status 200
+    server app1 10.0.0.253:5000 check
+    server app2 10.0.0.129:5000 check

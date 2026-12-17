@@ -1,0 +1,5 @@
+- name: Configure Flask backend servers
+  hosts: backend
+  become: true
+  roles:
+    - flask

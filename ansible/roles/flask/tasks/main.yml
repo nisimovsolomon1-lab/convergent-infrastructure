@@ -1,0 +1,94 @@
+---
+- name: Install Python and MySQL dependencies
+  ansible.builtin.apt:
+    name:
+      - python3
+      - python3-venv
+      - python3-pip
+      - python3-dev
+      - default-libmysqlclient-dev
+      - build-essential
+      - git
+    state: present
+    update_cache: true
+
+- name: Create Flask application directory
+  ansible.builtin.file:
+    path: /opt/flaskapp
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: '0755'
+
+- name: Clone original Flask GitHub repository
+  ansible.builtin.git:
+    repo: https://github.com/mmumshad/simple-webapp-flask.git
+    dest: /opt/flaskapp/source
+    version: master
+    update: true
+  environment:
+    http_proxy: http://10.0.0.65:3128
+    https_proxy: http://10.0.0.65:3128
+    HTTP_PROXY: http://10.0.0.65:3128
+    HTTPS_PROXY: http://10.0.0.65:3128
+  become_user: ubuntu
+
+- name: Copy extended Flask application
+  ansible.builtin.template:
+    src: db_app.py.j2
+    dest: /opt/flaskapp/app.py
+    owner: ubuntu
+    group: ubuntu
+    mode: '0644'
+    notify: Restart Flask
+- name: Create Python virtual environment
+  ansible.builtin.command:
+    cmd: python3 -m venv /opt/flaskapp/venv
+    creates: /opt/flaskapp/venv/bin/python
+
+- name: Install Flask and PyMySQL
+  ansible.builtin.pip:
+    name:
+      - Flask
+      - PyMySQL
+    virtualenv: /opt/flaskapp/venv
+    virtualenv_command: python3 -m venv
+
+- name: Configure Flask environment
+  ansible.builtin.template:
+    src: flaskapp.env.j2
+    dest: /etc/flaskapp.env
+    owner: root
+    group: ubuntu
+    mode: '0640'
+  no_log: true
+
+- name: Create Flask systemd service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/flaskapp.service
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      [Unit]
+      Description=Flask Application
+      After=network.target
+
+      [Service]
+      User=ubuntu
+      Group=ubuntu
+      WorkingDirectory=/opt/flaskapp
+      EnvironmentFile=/etc/flaskapp.env
+      ExecStart=/opt/flaskapp/venv/bin/python /opt/flaskapp/app.py
+      Restart=always
+
+      [Install]
+      WantedBy=multi-user.target
+  notify: Restart Flask
+
+- name: Enable and start Flask application
+  ansible.builtin.systemd:
+    name: flaskapp
+    enabled: true
+    state: started
+    daemon_reload: true

@@ -1,0 +1,14 @@
+[Unit]
+Description=Flask Web Application
+After=network.target
+
+[Service]
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/simple-webapp-flask
+EnvironmentFile=/etc/flaskapp.env
+ExecStart=/opt/simple-webapp-flask/venv/bin/python /opt/simple-webapp-flask/db_app.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

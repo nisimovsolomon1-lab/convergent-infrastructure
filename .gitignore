@@ -1,0 +1,45 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+terraform-state-backup.json
+*.backup
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
+
+# Secrets and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+id_rsa
+id_ed25519
+vault-password*
+.env
+
+# Ansible
+*.retry
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Temporary files
+*.backup
+*.bak
+*.retry
+
+# Local Ansible inventory and secrets
+ansible/inventory.ini
+ansible/group_vars/all/vault-password-file
+
+# Local infrastructure configuration
+ansible/group_vars/all/main.yml
+
+# Ansible Vault
+ansible/group_vars/all/vault.yml

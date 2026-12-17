@@ -1,0 +1,4 @@
+# Example only. Store actual values in an encrypted Ansible Vault file.
+vault_mysql_user: CHANGE_ME
+vault_mysql_app_password: CHANGE_ME
+vault_mysql_database: flaskapp

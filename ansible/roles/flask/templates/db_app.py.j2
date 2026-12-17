@@ -1,0 +1,49 @@
+
+import os
+from flask import Flask, jsonify
+import pymysql
+
+app = Flask(__name__)
+
+def get_db_connection():
+    return pymysql.connect(
+        host=os.environ["MYSQL_HOST"],
+        user=os.environ["MYSQL_USER"],
+        password=os.environ["MYSQL_PASSWORD"],
+        database=os.environ["MYSQL_DATABASE"],
+        connect_timeout=5,
+        cursorclass=pymysql.cursors.DictCursor
+    )
+
+@app.route("/")
+def index():
+    try:
+        connection = get_db_connection()
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT VERSION() AS version")
+            result = cursor.fetchone()
+        connection.close()
+
+        return jsonify({
+            "status": "ok",
+            "message": "Flask application is running",
+	    "server": os.uname().nodename,
+            "database": "connected",
+            "mysql_version": result["version"]
+        })
+    except Exception as error:
+        app.logger.exception("Database connection failed")
+        return jsonify({
+            "status": "error",
+            "database": "unavailable"
+        }), 503
+
+@app.route("/how-are-you")
+def hello():
+    return "I am good, how about you?"
+
+@app.route("/health")
+def health():
+    return jsonify({"status": "healthy"})
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)

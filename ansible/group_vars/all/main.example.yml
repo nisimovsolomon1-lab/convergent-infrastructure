@@ -1,0 +1,4 @@
+mysql_private_ip: 10.0.0.10
+haproxy_private_ip: 10.0.0.20
+mysql_database: flaskapp
+mysql_user: flaskapp_user
